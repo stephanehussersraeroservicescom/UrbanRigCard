@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stéphane Husser — Urban Rig Europe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0f0a;
+    --bg2: #111507;
+    --surface: #151a0f;
+    --surface2: #1c2414;
+    --border: rgba(110, 180, 60, 0.18);
+    --border2: rgba(110, 180, 60, 0.32);
+    --green: #7ec832;
+    --green2: #a8e04a;
+    --green-dim: rgba(126, 200, 50, 0.12);
+    --amber: #d4a017;
+    --text: #e8f0d8;
+    --text2: #9ab870;
+    --text3: #5a7040;
+    --muted: rgba(232, 240, 216, 0.5);
+  }
+
+  html, body {
+    width: 100%; min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+  }
+
+  canvas#bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+  .shell {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1.25rem;
+  }
+
+  .card {
+    width: 100%; max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 0 80px rgba(126, 200, 50, 0.08), 0 0 0 1px rgba(126,200,50,0.06);
+    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(32px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .card-header {
+    position: relative;
+    background: var(--bg2);
+    padding: 2.5rem 2rem 2rem;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .card-header::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(126,200,50,0.15) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  .card-header::after {
+    content: '';
+    position: absolute; bottom: -60px; left: -30px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(212,160,23,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulse 5.5s ease-in-out infinite reverse;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  .logo-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 1.5rem;
+    position: relative; z-index: 1;
+  }
+
+  .logo-mark {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-mark svg { width: 24px; height: 24px; }
+
+  .logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.05rem;
+    color: var(--text2);
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+
+  .logo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.1rem;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.1;
+    position: relative; z-index: 1;
+    margin-bottom: 0.35rem;
+  }
+
+  .name em { font-style: italic; color: var(--green2); }
+
+  .title-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--green-dim);
+    border: 1px solid var(--border2);
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--green2);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    position: relative; z-index: 1;
+    margin-top: 0.5rem;
+  }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 2s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .card-body { padding: 1.75rem 2rem 0; }
+
+  .tagline {
+    font-size: 0.82rem;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tagline strong { color: var(--text2); font-weight: 500; }
+
+  .contacts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+
+  .contact-btn {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    text-decoration: none;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .contact-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(126,200,50,0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .contact-btn:hover, .contact-btn:active {
+    border-color: var(--border2);
+    background: #202b17;
+    transform: translateY(-1px);
+  }
+
+  .contact-btn:hover::before, .contact-btn:active::before { opacity: 1; }
+  .contact-btn:active { transform: scale(0.98); }
+
+  .btn-icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: var(--bg);
+    border-radius: 9px;
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .btn-icon svg { width: 16px; height: 16px; }
+
+  .btn-info { flex: 1; min-width: 0; }
+
+  .btn-label {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .btn-value {
+    font-size: 0.88rem;
+    font-weight: 400;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .btn-arrow {
+    color: var(--text3);
+    font-size: 1.1rem;
+    transition: transform 0.2s, color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .contact-btn:hover .btn-arrow { transform: translateX(3px); color: var(--green); }
+
+  /* VCF download button — full width, green accent */
+  .vcf-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%;
+    background: var(--green-dim);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: var(--green2);
+    font-size: 0.88rem;
+    font-weight: 500;
+    font-family: 'Outfit', sans-serif;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    margin-bottom: 1.5rem;
+  }
+
+  .vcf-btn:hover, .vcf-btn:active {
+    background: rgba(126, 200, 50, 0.2);
+    transform: translateY(-1px);
+  }
+
+  .vcf-btn:active { transform: scale(0.98); }
+
+  .vcf-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* Divider */
+  .divider {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+
+  .divider-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  /* Pillars */
+  .pillars {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .pillar {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+
+  .pillar-icon { font-size: 1.3rem; margin-bottom: 4px; line-height: 1; }
+
+  .pillar-label {
+    font-size: 0.65rem;
+    font-weight: 500;
+    color: var(--text2);
+    line-height: 1.3;
+  }
+
+  /* QR code section */
+  .qr-section {
+    margin-bottom: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .qr-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+    text-align: center;
+  }
+
+  .qr-wrap {
+    background: #fff;
+    border-radius: 14px;
+    padding: 12px;
+    display: inline-flex;
+    border: 1px solid var(--border2);
+  }
+
+  #qrcode canvas, #qrcode img { display: block; border-radius: 4px; }
+
+  .qr-url {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text3);
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+
+  /* Footer */
+  .card-footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+  }
+
+  .footer-brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 0.8rem;
+    color: var(--text3);
+    font-style: italic;
+  }
+
+  .footer-badge {
+    display: flex; align-items: center; gap: 5px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    background: var(--green-dim);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px 10px;
+  }
+
+  .footer-badge::before {
+    content: '';
+    display: inline-block; width: 5px; height: 5px;
+    border-radius: 50%; background: var(--green);
+    flex-shrink: 0;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-size: 0.85rem;
+    color: var(--green2);
+    font-family: 'DM Mono', monospace;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="shell">
+  <div class="card">
+
+    <!-- HEADER -->
+    <div class="card-header">
+      <div class="logo-row">
+        <div class="logo-mark">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3C12 3 6 7 6 13C6 16.31 8.69 19 12 19C15.31 19 18 16.31 18 13C18 7 12 3 12 3Z" stroke="#7ec832" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M12 19V21" stroke="#7ec832" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M9 13.5C9 11.84 10.34 10.5 12 10.5" stroke="#d4a017" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="12" cy="13" r="1.5" fill="#7ec832"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">Urban Rig Europe</div>
+          <div class="logo-sub">Waste · Value · Zero Emission</div>
+        </div>
+      </div>
+      <div class="name">Stéphane <em>Husser</em></div>
+      <div class="title-tag"><span class="dot"></span>Co-Founder &amp; Director</div>
+    </div>
+
+    <!-- BODY -->
+    <div class="card-body">
+
+      <p class="tagline">
+        Converting <strong>mixed unsorted waste</strong> into marketable oil, biochar &amp; metals —
+        with <strong>zero dioxin emissions</strong>, using patented superheated-steam pyrolysis.
+      </p>
+
+      <!-- CONTACT BUTTONS -->
+      <div class="contacts">
+
+        <a class="contact-btn" href="mailto:stephane.husser@urban-rig.eu">
+          <div class="btn-icon">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" stroke="#7ec832" stroke-width="1.2"/><path d="M1.5 5L8 9.5L14.5 5" stroke="#7ec832" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="btn-info">
+            <div class="btn-label">Email</div>
+            <div class="btn-value">stephane.husser@urban-rig.eu</div>
+          </div>
+          <span class="btn-arrow">›</span>
+        </a>
+
+        <a class="contact-btn" href="tel:+447482720022">
+          <div class="btn-icon">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M3 2.5C3 2.5 2 3 2 4.5C2 8.64 7.36 14 11.5 14C13 14 13.5 13 13.5 13L12 10.5L10.5 11.5C10.5 11.5 8.5 10 7 8.5C5.5 7 4.5 5 4.5 5L5.5 3.5L3 2.5Z" stroke="#7ec832" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="btn-info">
+            <div class="btn-label">Cell</div>
+            <div class="btn-value">+44 7482 72 00 22</div>
+          </div>
+          <span class="btn-arrow">›</span>
+        </a>
+
+        <a class="contact-btn" href="https://www.urban-rig.eu" target="_blank" rel="noopener">
+          <div class="btn-icon">
+            <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#7ec832" stroke-width="1.2"/><path d="M8 2.5C8 2.5 6 5 6 8C6 11 8 13.5 8 13.5" stroke="#7ec832" stroke-width="1.2" stroke-linecap="round"/><path d="M8 2.5C8 2.5 10 5 10 8C10 11 8 13.5 8 13.5" stroke="#7ec832" stroke-width="1.2" stroke-linecap="round"/><path d="M2.5 8H13.5" stroke="#7ec832" stroke-width="1.2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="btn-info">
+            <div class="btn-label">Website</div>
+            <div class="btn-value">www.urban-rig.eu</div>
+          </div>
+          <span class="btn-arrow">›</span>
+        </a>
+
+      </div>
+
+      <!-- VCF DOWNLOAD -->
+      <button class="vcf-btn" onclick="downloadVCF()">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 2V10M8 10L5.5 7.5M8 10L10.5 7.5" stroke="#a8e04a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12H14" stroke="#a8e04a" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M2 12V13.5C2 13.78 2.22 14 2.5 14H13.5C13.78 14 14 13.78 14 13.5V12" stroke="#a8e04a" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        Save contact to phone
+      </button>
+
+      <!-- DIVIDER -->
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-text">Technology outputs</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <!-- PILLARS -->
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pillar-icon">⛽</div>
+          <div class="pillar-label">Recycled Oil &amp; SAF</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">🪨</div>
+          <div class="pillar-label">Biochar &amp; Carbon</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">⚙️</div>
+          <div class="pillar-label">Recovered Metals</div>
+        </div>
+      </div>
+
+      <!-- QR CODE -->
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-text">Share this card</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="qr-section">
+        <div class="qr-wrap">
+          <div id="qrcode"></div>
+        </div>
+        <div class="qr-url">stephanehussersraeroservicescom.github.io/UR_Business_Plan_card</div>
+        <div class="qr-label">Scan to open on any device</div>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="card-footer">
+      <div class="footer-brand">Urban Rig Europe</div>
+      <div class="footer-badge">Zero dioxin · 2026</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast">Contact saved!</div>
+
+<script>
+/* ── QR Code ── */
+window.addEventListener('DOMContentLoaded', function () {
+  new QRCode(document.getElementById('qrcode'), {
+    text: 'https://stephanehussersraeroservicescom.github.io/UR_Business_Plan_card/',
+    width: 160,
+    height: 160,
+    colorDark: '#0c0f0a',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+});
+
+/* ── VCF download ── */
+function downloadVCF() {
+  const vcf = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'FN:Stéphane Husser',
+    'N:Husser;Stéphane;;;',
+    'ORG:Urban Rig Europe',
+    'TITLE:Co-Founder & Director',
+    'EMAIL;TYPE=WORK:stephane.husser@urban-rig.eu',
+    'TEL;TYPE=CELL:+447482720022',
+    'URL:https://www.urban-rig.eu',
+    'NOTE:Converting mixed unsorted waste into marketable oil\\, biochar & metals with zero dioxin emissions.',
+    'END:VCARD'
+  ].join('\r\n');
+
+  const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'stephane-husser-urban-rig.vcf';
+  a.click();
+  URL.revokeObjectURL(url);
+
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+/* ── Particle background ── */
+(function () {
+  const canvas = document.getElementById('bg');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function Particle() { this.reset(); }
+
+  Particle.prototype.reset = function () {
+    this.x = Math.random() * W;
+    this.y = H + Math.random() * 40;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = -(0.3 + Math.random() * 0.6);
+    this.r = 1 + Math.random() * 2;
+    this.life = 0;
+    this.maxAlpha = 0.08 + Math.random() * 0.12;
+    this.maxLife = 180 + Math.random() * 180;
+  };
+
+  for (let i = 0; i < 60; i++) {
+    const p = new Particle();
+    p.y = Math.random() * (H || window.innerHeight);
+    p.life = Math.random() * p.maxLife;
+    particles.push(p);
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      p.life++;
+      p.x += p.vx;
+      p.y += p.vy;
+      const alpha = p.maxAlpha * Math.sin(Math.PI * p.life / p.maxLife);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(126,200,50,${alpha})`;
+      ctx.fill();
+      if (p.life >= p.maxLife) p.reset();
+    });
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  frame();
+})();
+</script>
+</body>
+</html>
